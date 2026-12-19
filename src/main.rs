@@ -2,6 +2,7 @@
 //! Зависимости ставятся через scoop (Windows) или Homebrew (macOS).
 
 mod app;
+mod cli;
 mod config;
 mod download;
 mod glyphs;
@@ -32,6 +33,12 @@ use ratatui::crossterm::{
 };
 
 fn main() -> anyhow::Result<()> {
+    // С аргументами — режим командной строки без интерфейса: `rusty-tube <ссылка>`.
+    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    if cli::requested(&args) {
+        std::process::exit(cli::run(args));
+    }
+
     let mut terminal = ratatui::init();
     let _ = execute!(stdout(), EnableMouseCapture);
     // Вставка Cmd+V в терминалах macOS приходит одним событием Paste, а не нажатиями
